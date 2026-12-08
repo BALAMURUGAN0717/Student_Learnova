@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Courses | Learnova</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg?v=20261208g">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css?v=20261208m" rel="stylesheet">
+</head>
+<body>
+  <div class="app-wrapper">
+    <aside class="edu-sidebar" id="appSidebar"></aside>
+
+    <div class="app-main">
+      <header class="edu-topbar" id="appTopbar"></header>
+
+      <main class="edu-content">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h2 class="h4 fw-bold mb-1">Course Management</h2>
+            <p class="text-muted small mb-0">Create academic programs, track enrollment capacity, and organize departments.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm px-3" id="addCourseBtn">
+            <i class="bi bi-journal-plus me-1"></i>Add Course
+          </button>
+        </div>
+
+        <!-- Course Statistics -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-3">
+            <div class="kpi-card kpi-tint-primary py-3">
+              <div>
+                <div class="kpi-label">Total Courses</div>
+                <div class="kpi-value fs-4" id="crsTotalCount">0</div>
+              </div>
+              <div class="kpi-icon primary"><i class="bi bi-journal-bookmark-fill"></i></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="kpi-card kpi-tint-success py-3">
+              <div>
+                <div class="kpi-label">Total Enrolled</div>
+                <div class="kpi-value fs-4" id="crsTotalEnrolled">0</div>
+              </div>
+              <div class="kpi-icon success"><i class="bi bi-people-fill"></i></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="kpi-card kpi-tint-info py-3">
+              <div>
+                <div class="kpi-label">Departments</div>
+                <div class="kpi-value fs-4" id="crsDeptCount">0</div>
+              </div>
+              <div class="kpi-icon info"><i class="bi bi-building"></i></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="kpi-card kpi-tint-warning py-3">
+              <div>
+                <div class="kpi-label">Avg Enrollment</div>
+                <div class="kpi-value fs-4" id="crsAvgEnrolled">0</div>
+              </div>
+              <div class="kpi-icon warning"><i class="bi bi-bar-chart-fill"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="edu-card mb-4">
+          <div class="edu-card-body py-3">
+            <div class="row g-2 align-items-center">
+              <div class="col-12 col-md-6">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text"><i class="bi bi-search"></i></span>
+                  <input type="search" id="courseSearch" class="form-control" placeholder="Search course name, code, description..." aria-label="Search courses">
+                </div>
+              </div>
+              <div class="col-8 col-md-4">
+                <select id="courseDeptFilter" class="form-select form-select-sm" aria-label="Filter by Department">
+                  <option value="">All Departments</option>
+                </select>
+              </div>
+              <div class="col-4 col-md-2 text-end">
+                <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="resetCourseFilters">Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Course Grid -->
+        <div class="row g-3" id="coursesGrid"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Course Modal -->
+  <div class="modal fade" id="courseFormModal" tabindex="-1" aria-labelledby="courseModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="courseModalTitle">Add Course</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="courseForm" novalidate>
+          <div class="modal-body">
+            <input type="hidden" id="crsEditId">
+            <div class="row g-3">
+              <div class="col-md-8">
+                <label for="crsName" class="form-label">Course Name <span class="text-danger">*</span></label>
+                <input type="text" id="crsName" class="form-control" placeholder="e.g. B.Sc. Computer Science" required>
+                <div class="invalid-feedback">Please enter the course name.</div>
+              </div>
+              <div class="col-md-4">
+                <label for="crsCode" class="form-label">Course Code <span class="text-danger">*</span></label>
+                <input type="text" id="crsCode" class="form-control text-uppercase" placeholder="e.g. BSC-CS" required>
+                <div class="invalid-feedback" id="crsCodeFeedback">Please enter a unique course code.</div>
+              </div>
+              <div class="col-md-7">
+                <label for="crsDepartment" class="form-label">Department <span class="text-danger">*</span></label>
+                <input type="text" id="crsDepartment" class="form-control" list="deptSuggestions" placeholder="e.g. Computer Science" required>
+                <datalist id="deptSuggestions"></datalist>
+                <div class="invalid-feedback">Please enter a department.</div>
+              </div>
+              <div class="col-md-5">
+                <label for="crsDuration" class="form-label">Duration <span class="text-danger">*</span></label>
+                <select id="crsDuration" class="form-select" required>
+                  <option value="1 Year">1 Year</option>
+                  <option value="2 Years">2 Years</option>
+                  <option value="3 Years" selected>3 Years</option>
+                  <option value="4 Years">4 Years</option>
+                  <option value="6 Months">6 Months</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label for="crsDescription" class="form-label">Course Description <span class="text-danger">*</span></label>
+                <textarea id="crsDescription" class="form-control" rows="3" placeholder="Brief summary of curriculum and objectives..." required></textarea>
+                <div class="invalid-feedback">Please enter a brief course description.</div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary px-4" id="saveCourseBtn">Save Course</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enrolled Students Modal -->
+  <div class="modal fade" id="courseStudentsModal" tabindex="-1" aria-labelledby="courseStudentsTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="courseStudentsTitle">Enrolled Students</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="courseStudentsBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/storage.js?v=20261208g"></script>
+  <script src="js/app.js?v=20261208m"></script>
+  <script src="js/courses.js?v=20261208g"></script>
+</body>
+</html>
